@@ -59,17 +59,8 @@ const config = {
 
 // --- Hot reload strategies ---
 
-async function hasObsidianCli(): Promise<boolean> {
-	try {
-		const proc = Bun.spawn(["obsidian", "--version"], {
-			stdout: "ignore",
-			stderr: "ignore",
-		});
-		const code = await proc.exited;
-		return code === 0;
-	} catch {
-		return false;
-	}
+function hasObsidianCli(): boolean {
+	return Bun.which("obsidian") !== null;
 }
 
 function createCliReloader(): () => void {
@@ -256,7 +247,7 @@ async function main() {
 		return;
 	}
 
-	const hasCli = !isProd && (await hasObsidianCli());
+	const hasCli = !isProd && hasObsidianCli();
 
 	if (!isProd) {
 		useWsFallback = !hasCli;
