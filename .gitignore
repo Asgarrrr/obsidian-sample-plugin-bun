@@ -1,5 +1,5 @@
 # vscode
-.vscode 
+.vscode
 
 # Intellij
 *.iml
@@ -14,6 +14,18 @@ main.js
 
 # Exclude sourcemaps
 *.map
+
+# TypeScript build info
+*.tsbuildinfo
+
+# Built styles (source is in src/styles.css)
+styles.css
+
+# Environment (vault path, etc.)
+.env
+
+# Claude Code
+.claude/
 
 # obsidian
 data.json

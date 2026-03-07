@@ -10,10 +10,11 @@
 
 - **Runtime: Bun** (recommended for this sample - provides better performance than Node.js).
 - **Package manager: bun** (used in this sample - `package.json` defines bun scripts and dependencies).
-- **Bundler: esbuild** (required for this sample - `esbuild.config.mjs` and build scripts depend on it). Alternative bundlers like Rollup or webpack are acceptable for other projects if they bundle all external dependencies into `main.js`.
-- Types: `obsidian` type definitions.
+- **Bundler: Bun** (this sample uses `bun.build.ts` for bundling). Alternative bundlers like esbuild, Rollup or webpack are acceptable for other projects if they bundle all external dependencies into `main.js`.
+- **Linter/Formatter: Biome** (replaces ESLint + Prettier with a single, faster tool).
+- Types: `obsidian` type definitions + `obsidian-typings` for extended API coverage.
 
-**Note**: This sample project has specific technical dependencies on bun and esbuild. If you're creating a plugin from scratch, you can choose different tools, but you'll need to replace the build configuration accordingly.
+**Note**: This sample project has specific technical dependencies on Bun and Biome. If you're creating a plugin from scratch, you can choose different tools, but you'll need to replace the build configuration accordingly.
 
 ### Install
 
@@ -33,12 +34,12 @@ bun run dev
 bun run build
 ```
 
-## Linting
+## Linting & Formatting
 
-- To use eslint install eslint from terminal: `bun add -g eslint`
-- To use eslint to analyze this project use this command: `eslint main.ts`
-- eslint will then create a report with suggestions for code improvement by file and line number.
-- If your source code is in a folder, such as `src`, you can use eslint with this command to analyze all files in that folder: `eslint ./src/`
+- **Lint**: `bun run lint` — analyze code for issues
+- **Lint & fix**: `bun run lint:fix` — auto-fix linting issues
+- **Format**: `bun run format` — format all source files
+- **Type check**: `bun run type-check` — verify TypeScript types
 
 ## File & folder conventions
 
@@ -78,12 +79,45 @@ bun run build
 - Keep `minAppVersion` accurate when using newer APIs.
 - Canonical requirements are coded here: https://github.com/obsidianmd/obsidian-releases/blob/master/.github/workflows/validate-plugin-entry.yml
 
+## Obsidian CLI (requires Obsidian 1.12+)
+
+The Obsidian CLI (`obsidian`) enables automation and debugging directly from the terminal. Enable it in **Settings → General → Command line interface**.
+
+### Developer commands
+
+| Command | Description |
+|---|---|
+| `obsidian plugin:reload id=<id>` | Reload a plugin (used by `bun run dev` for hot reload) |
+| `obsidian plugin:enable id=<id>` | Enable a plugin |
+| `obsidian plugin:disable id=<id>` | Disable a plugin |
+| `obsidian plugin:install id=<id> [enable]` | Install a community plugin |
+| `obsidian dev:console [limit=n]` | View console output without DevTools |
+| `obsidian dev:screenshot path=<file>` | Take a screenshot of the app |
+| `obsidian eval code=<javascript>` | Execute JavaScript in Obsidian |
+| `obsidian dev:mobile [on/off]` | Toggle mobile emulation for testing |
+| `obsidian devtools` | Open the DevTools |
+| `obsidian dev:dom selector=<css>` | Inspect DOM elements |
+
+### Useful vault commands
+
+| Command | Description |
+|---|---|
+| `obsidian search query=<text>` | Search vault content |
+| `obsidian read [file=<name>]` | Read a file's content |
+| `obsidian open file=<name>` | Open a file in Obsidian |
+| `obsidian outline [file=<name>]` | Show file outline / headings |
+| `obsidian tasks [todo/done]` | List tasks across the vault |
+| `obsidian tags [counts]` | List tags in the vault |
+
+Use `--copy` on any command to copy output to clipboard.
+
+Full CLI docs: https://help.obsidian.md/cli
+
 ## Testing
 
-- Manual install for testing: copy `main.js`, `manifest.json`, `styles.css` (if any) to:
-  ```
-  <Vault>/.obsidian/plugins/<plugin-id>/
-  ```
+- **Preferred**: Use `bun run dev:install <vault-path>` to symlink the plugin into your vault, then `bun run dev` for auto-rebuild and hot reload.
+- **Manual**: Copy `main.js`, `manifest.json`, `styles.css` (if any) to `<Vault>/.obsidian/plugins/<plugin-id>/`.
+- **Debug**: Use `obsidian dev:console` to check for errors, or `obsidian devtools` to open full DevTools.
 - Reload Obsidian and enable the plugin in **Settings → Community plugins**.
 
 ## Commands & settings
@@ -236,16 +270,20 @@ this.registerInterval(window.setInterval(() => { /* ... */ }, 1000));
 
 ## Troubleshooting
 
-- Plugin doesn't load after build: ensure `main.js` and `manifest.json` are at the top level of the plugin folder under `<Vault>/.obsidian/plugins/<plugin-id>/`. 
+- Plugin doesn't load after build: ensure `main.js` and `manifest.json` are at the top level of the plugin folder under `<Vault>/.obsidian/plugins/<plugin-id>/`.
 - Build issues: if `main.js` is missing, run `bun run build` or `bun run dev` to compile your TypeScript source code.
+- Linting issues: run `bun run lint:fix` to auto-fix common issues.
 - Commands not appearing: verify `addCommand` runs after `onload` and IDs are unique.
 - Settings not persisting: ensure `loadData`/`saveData` are awaited and you re-render the UI after changes.
 - Mobile-only issues: confirm you're not using desktop-only APIs; check `isDesktopOnly` and adjust.
+- Hot reload not working: check if the Obsidian CLI is installed (`obsidian --version`). If not, the build script falls back to WebSocket injection. See https://help.obsidian.md/cli.
+- Runtime debugging: use `obsidian dev:console` to inspect console output, or `obsidian eval code=<js>` to test expressions live.
 
 ## References
 
 - Obsidian sample plugin: https://github.com/obsidianmd/obsidian-sample-plugin
 - API documentation: https://docs.obsidian.md
+- Obsidian CLI: https://help.obsidian.md/cli
 - Developer policies: https://docs.obsidian.md/Developer+policies
 - Plugin guidelines: https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines
 - Style guide: https://help.obsidian.md/style-guide
